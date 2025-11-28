@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protected Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .page { border: 1px solid #ccc; padding: 20px; margin-top: 20px; }
+        #dashboard-page { background-color: #e6ffe6; }
+        #login-page { background-color: #ffe6e6; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <h1>Student Portal Login System</h1>
+
+    <div id="login-page" class="page">
+        <h2>🔒 Login</h2>
+        <p>Use "student" as the username and "pass" as the password.</p>
+        <form id="login-form">
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" required><br><br>
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required><br><br>
+
+            <button type="submit">Log In</button>
+        </form>
+    </div>
+
+    <div id="dashboard-page" class="page hidden">
+        <h2>✅ Dashboard</h2>
+        <p>Welcome, Authenticated User! This is the restricted student portal content.</p>
+        <button id="logout-button">Log Out</button>
+    </div>
+
+    <script>
+        // Use a simple flag and localStorage to simulate the "isAuthenticated" state
+        const IS_AUTHENTICATED_KEY = 'isAuthenticated';
+
+        const loginPage = document.getElementById('login-page');
+        const dashboardPage = document.getElementById('dashboard-page');
+        const loginForm = document.getElementById('login-form');
+        const logoutButton = document.getElementById('logout-button');
+
+        // --- View Control Functions ---
+
+        // Function to show the correct view based on authentication status
+        function renderView() {
+            // Check if the flag is set in localStorage
+            const isAuthenticated = localStorage.getItem(IS_AUTHENTICATED_KEY) === 'true';
+
+            if (isAuthenticated) {
+                // Show dashboard, hide login (Access Granted)
+                loginPage.classList.add('hidden');
+                dashboardPage.classList.remove('hidden');
+            } else {
+                // Show login, hide dashboard (Access Restricted / Redirect)
+                dashboardPage.classList.add('hidden');
+                loginPage.classList.remove('hidden');
+            }
+        }
+
+        // --- Event Handlers ---
+
+        // 1. Handle Login Attempt
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            // Basic, hardcoded, client-side check (FOR DEMO ONLY)
+            if (username === 'student' && password === 'pass') {
+                // Set the authentication flag and rerender
+                localStorage.setItem(IS_AUTHENTICATED_KEY, 'true');
+                renderView(); // Redirects/shows the dashboard
+            } else {
+                alert('Invalid Credentials. Try again.');
+            }
+        });
+
+        // 2. Handle Logout
+        logoutButton.addEventListener('click', function() {
+            // Clear the authentication flag and rerender
+            localStorage.setItem(IS_AUTHENTICATED_KEY, 'false');
+            renderView(); // Redirects/shows the login page
+            alert('You have been logged out.');
+        });
+
+        // Initial call to set the correct view when the page loads
+        renderView();
+    </script>
+
+</body>
+</html>
